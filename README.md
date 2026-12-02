@@ -1,4 +1,4 @@
-# RAG Kemendikdasmen — Sistem Pencarian Data Pendidikan
+# RAG Kemendikdasmen: Sistem Pencarian Data Pendidikan
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
@@ -12,7 +12,7 @@ Sistem Retrieval-Augmented Generation (RAG) untuk pencarian dan narasi data ~560
 
 ## Deskripsi
 
-Sistem ini memungkinkan pejabat Kemendikdasmen, dinas pendidikan daerah, dan masyarakat umum untuk mengajukan pertanyaan dalam bahasa natural dan mendapatkan jawaban yang akurat tentang data sekolah — mulai dari daftar sekolah per wilayah, jumlah sekolah per jenjang, profil sekolah spesifik, hingga perbandingan antar wilayah.
+Sistem ini memungkinkan pejabat Kemendikdasmen, dinas pendidikan daerah, dan masyarakat umum untuk mengajukan pertanyaan dalam bahasa natural dan mendapatkan jawaban yang akurat tentang data sekolah, mulai dari daftar sekolah per wilayah, jumlah sekolah per jenjang, profil sekolah spesifik, hingga perbandingan antar wilayah.
 
 **Contoh pertanyaan yang bisa dijawab:**
 - "Berapa jumlah SD negeri di Kabupaten Bandung?"
@@ -24,7 +24,7 @@ Sistem ini memungkinkan pejabat Kemendikdasmen, dinas pendidikan daerah, dan mas
 ## Fitur utama
 
 - **Pencarian bahasa natural** untuk daftar sekolah, agregasi, profil sekolah, dan perbandingan antar wilayah.
-- **Klasifikasi query berlapis (Tier 1–3)** yang menekan pemakaian LLM: 74% query selesai tanpa LLM.
+- **Klasifikasi query berlapis (Tier 1-3)** yang menekan pemakaian LLM: 74% query selesai tanpa LLM.
 - **Streaming jawaban** lewat Server-Sent Events (SSE).
 - **Cache berlapis** dan antrean tugas latar belakang dengan Redis.
 - **Rate limiting dua lapis** di middleware (per IP) dan backend (per user).
@@ -41,13 +41,13 @@ flowchart TD
     B -->|query kompleks| L["DeepSeek API<br/>narasi / router Tier 3"]
 ```
 
-### Klasifikasi berlapis — 74% query tanpa LLM
+### Klasifikasi berlapis: 74% query tanpa LLM
 
 ```mermaid
 flowchart LR
     Q[Query] --> T1["Tier 1<br/>regex pattern<br/>di bawah 5 ms"]
     T1 -->|tidak cocok| T2["Tier 2<br/>rule scoring<br/>di bawah 20 ms"]
-    T2 -->|ambigu| T3["Tier 3<br/>DeepSeek LLM<br/>5–65 s"]
+    T2 -->|ambigu| T3["Tier 3<br/>DeepSeek LLM<br/>5-65 s"]
     T1 -->|cocok| H[Query handler]
     T2 -->|cocok| H
     T3 --> H
@@ -55,14 +55,14 @@ flowchart LR
 
 - Tier 1: regex pattern, <5ms
 - Tier 2: rule scoring, <20ms
-- Tier 3: DeepSeek LLM, 5–65s (hanya untuk query kompleks)
+- Tier 3: DeepSeek LLM, 5-65s (hanya untuk query kompleks)
 
 ## Struktur Repository
 
 ```
 rag-pencarian-data-sekolah/
-├── rag-backend/        # FastAPI — business logic, klasifikasi, handler
-├── rag-middleware/     # Express.js — proxy, rate limit, validasi
+├── rag-backend/        # FastAPI: business logic, klasifikasi, handler
+├── rag-middleware/     # Express.js: proxy, rate limit, validasi
 ├── k8s/                # Kubernetes manifests (ConfigMap, Secret, Deployment)
 └── README.md
 ```
@@ -71,7 +71,7 @@ rag-pencarian-data-sekolah/
 
 | Komponen | Status |
 |----------|--------|
-| Phase 1–15 | ✅ Selesai |
+| Phase 1-15 | ✅ Selesai |
 | Phase 16 (tech debt) | ✅ Selesai |
 | Total tests | 642 passed |
 | Data sekolah | ~560K (38 provinsi, 600+ kab/kota) |
@@ -90,8 +90,8 @@ cp rag-middleware/.env.example rag-middleware/.env
 
 Lihat README masing-masing komponen untuk instruksi lengkap:
 
-- [`rag-backend/README.md`](rag-backend/README.md) — setup Python, environment, menjalankan server
-- [`rag-middleware/README.md`](rag-middleware/README.md) — setup Node.js, konfigurasi proxy
+- [`rag-backend/README.md`](rag-backend/README.md), setup Python, environment, menjalankan server
+- [`rag-middleware/README.md`](rag-middleware/README.md), setup Node.js, konfigurasi proxy
 
 ## Deployment
 
@@ -103,14 +103,14 @@ kubectl apply -f k8s/configmap-backend.yaml
 kubectl apply -f k8s/configmap-middleware.yaml
 kubectl apply -f k8s/deployment-backend.yaml
 
-# Secret — isi nilai asli terlebih dahulu, JANGAN commit setelah diisi
+# Secret: isi nilai asli terlebih dahulu, JANGAN commit setelah diisi
 # cp k8s/secret-backend.yaml k8s/secret-backend.local.yaml
 # kubectl apply -f k8s/secret-backend.local.yaml
 ```
 
 Deployment backend menggunakan dua container dalam satu pod:
-- **FastAPI server** — melayani request HTTP
-- **arq worker** (sidecar) — menjalankan background jobs dengan guarantee delivery via Redis
+- **FastAPI server**: melayani request HTTP
+- **arq worker** (sidecar), menjalankan background jobs dengan guarantee delivery via Redis
 
 ## Tech Stack
 

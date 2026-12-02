@@ -1,4 +1,4 @@
-# Architecture Overview — RAG Kemendikdasmen
+# Architecture Overview: RAG Kemendikdasmen
 
 > State after Phase 7 (Mei 2026). Update this doc when adding new major components.
 
@@ -23,7 +23,7 @@ app/services/core/ask_pipeline.py  run_ask_pipeline()
          │      IntentClassifier.classify(query)
          │        Tier 1: PatternClassifier (regex, <1ms, ~40% coverage)
          │        Tier 2: RuleClassifier (scoring, <5ms, +34% coverage)
-         │        Tier 3: cognitive_router → DeepSeek LLM (3–8s, ~26% queries)
+         │        Tier 3: cognitive_router → DeepSeek LLM (3-8s, ~26% queries)
          │      → CognitiveIntent: module, scope, jenjang, wilayah, sub_queries
          │
          ├─ 3. OOT / reject check
@@ -37,13 +37,13 @@ app/services/core/ask_pipeline.py  run_ask_pipeline()
          │      "ranking"      → list_handler with sort
          │
          ├─ 5. Location Resolution (inside handlers / entity_service)
-         │      LocationResolver (Phase 3) — 5-step chain:
+         │      LocationResolver (Phase 3): 5-step chain:
          │        a. Exact match in LOCATION_INDEX
          │        b. Prefix-normalized match (kab./kota/prov./kec.)
          │        c. Fuzzy match (rapidfuzz, threshold 87)
          │        d. Special alias (JAKARTA_ALIAS, AREA_GROUP)
          │        e. Disambiguation → AMBIGUOUS result with candidates
-         │      entity_service.resolve_entities() — full resolver for handlers
+         │      entity_service.resolve_entities(): full resolver for handlers
          │
          ├─ 6. Elasticsearch query
          │      Hybrid search: BM25 + semantic (all-MiniLM-L6-v2 embeddings)
@@ -56,7 +56,7 @@ app/services/core/ask_pipeline.py  run_ask_pipeline()
          │        context_optimizer.py manages token budget
          │
          └─ 8. Response build + background jobs
-                _bg_tasks   → FastAPI BackgroundTasks (save_chat_history — critical)
+                _bg_tasks   → FastAPI BackgroundTasks (save_chat_history: critical)
                 _bg_queue   → SimpleTaskQueue (set_cache, log_rag_evaluation)
                 _bg_trigger → trigger_background_jobs (analytics, suggestions)
 ```
@@ -67,7 +67,7 @@ app/services/core/ask_pipeline.py  run_ask_pipeline()
 |------|--------|---------|----------|-----------|
 | 1 | `tier1_pattern.py` | <1ms | ~40% | Regex patterns for clear intents |
 | 2 | `tier2_rule.py` | <5ms | +34% = 74% total | Keyword scoring matrix |
-| 3 | `cognitive_router.py` | 3–8s | ~26% | DeepSeek LLM with structured prompt |
+| 3 | `cognitive_router.py` | 3-8s | ~26% | DeepSeek LLM with structured prompt |
 
 All tiers return the same `CognitiveIntent` dataclass. Tier 3 is only called when Tier 1+2 both return `None`.
 
@@ -79,7 +79,7 @@ Query
 TieredCache.get(key)
   ├── L1: in-memory dict (LRU, maxsize=512, TTL=5min)  ← hit: ~0ms
   └── L2: Redis  (TTL=30min)                            ← hit: ~2ms
-       └── Miss → Elasticsearch query                   ← ~50–500ms
+       └── Miss → Elasticsearch query                   ← ~50-500ms
 
 Intent cache (cognitive_router): TTL_L1=5min, TTL_L2=30min, maxsize=512
 Response cache (ask_pipeline):    TTL_L1=5min, TTL_L2=30min
@@ -125,7 +125,7 @@ Two mechanisms, different reliability guarantees:
 | `SimpleTaskQueue` (asyncio) | `set_cache`, `log_rag_evaluation` | Best-effort, drops if queue full (maxsize=100) |
 | `trigger_background_jobs` | analytics, suggestion, low-score alert | Fire-and-forget via `asyncio.create_task` |
 
-`trigger_background_jobs(payload, background_tasks=None)` — when `background_tasks=None` (SSE path), uses `asyncio.create_task()` instead of `background_tasks.add_task()`.
+`trigger_background_jobs(payload, background_tasks=None)`, when `background_tasks=None` (SSE path), uses `asyncio.create_task()` instead of `background_tasks.add_task()`.
 
 ## Logging
 
@@ -159,8 +159,8 @@ Single worker is intentional: `LOCATION_INDEX` is a module-level dict loaded onc
 
 ## Key Invariants
 
-1. `LOCATION_INDEX` — never modified at runtime, only read. Loaded at startup.
-2. `TieredCache` — L1 is process-local. Redis (L2) is shared across restarts.
-3. `on_step` callback — called only from inside `run_ask_pipeline()`. `None` on non-SSE path (zero overhead).
-4. Handler return shape — always `{"status", "provider", "data", "confidence", "metadata"}`. Pipeline builds `AskResponse` from this.
-5. `ask_pipeline.py` — returns raw `dict`, never `AskResponse`. Caller (main.py or stream.py) builds the response model.
+1. `LOCATION_INDEX`, never modified at runtime, only read. Loaded at startup.
+2. `TieredCache`, L1 is process-local. Redis (L2) is shared across restarts.
+3. `on_step` callback, called only from inside `run_ask_pipeline()`. `None` on non-SSE path (zero overhead).
+4. Handler return shape, always `{"status", "provider", "data", "confidence", "metadata"}`. Pipeline builds `AskResponse` from this.
+5. `ask_pipeline.py`, returns raw `dict`, never `AskResponse`. Caller (main.py or stream.py) builds the response model.

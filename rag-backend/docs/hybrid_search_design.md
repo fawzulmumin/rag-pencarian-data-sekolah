@@ -1,7 +1,7 @@
 # Hybrid Search Design Document
-## RAG Backend Sekolah Indonesia — Priority 2
+## RAG Backend Sekolah Indonesia: Priority 2
 
-**Status:** Design only — implementasi menunggu vektorisasi selesai  
+**Status:** Design only, implementasi menunggu vektorisasi selesai  
 **Author:** Dibuat berdasarkan diskusi arsitektur April 2026  
 **Target audience:** Rekan vektorisasi + developer implementasi hybrid search  
 **ES Index:** `idx_sekolah_qc` | **Dokumen:** 562,627 | **Vector dims:** 384 (sudah di mapping)
@@ -29,7 +29,7 @@ model = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
 
 **Alternatif jika kualitas kurang:** `intfloat/multilingual-e5-small` (384 dim, lebih akurat untuk retrieval, sedikit lebih lambat).
 
-**Yang TIDAK direkomendasikan:** OpenAI `text-embedding-ada-002` (1536 dim — tidak kompatibel dengan mapping ES yang sudah ada tanpa perubahan mapping).
+**Yang TIDAK direkomendasikan:** OpenAI `text-embedding-ada-002` (1536 dim, tidak kompatibel dengan mapping ES yang sudah ada tanpa perubahan mapping).
 
 ### 1.2 Apa yang Di-embed
 
@@ -47,7 +47,7 @@ Kecamatan Pagedangan, Kabupaten Tangerang, Banten.
 NPSN: 20603001. Status: Aktif.
 ```
 
-**Yang TIDAK di-embed secara terpisah:** field numerik (siswa_l, siswa_p, tendik), koordinat, kode_pos — field ini sudah di-filter via BM25/term filter, tidak perlu vektor semantik.
+**Yang TIDAK di-embed secara terpisah:** field numerik (siswa_l, siswa_p, tendik), koordinat, kode_pos, field ini sudah di-filter via BM25/term filter, tidak perlu vektor semantik.
 
 ### 1.3 Batch Processing untuk 562k Dokumen
 
@@ -81,7 +81,7 @@ def vectorize_all(es_client, model, index="idx_sekolah_qc"):
 ```
 
 **Parameter penting:**
-- `normalize_embeddings=True` — wajib untuk cosine similarity yang benar di ES
+- `normalize_embeddings=True`: wajib untuk cosine similarity yang benar di ES
 - Gunakan `scroll` bukan `search_after` untuk bulk vectorization (lebih stabil)
 - Simpan checkpoint per batch untuk resume jika proses terputus
 
@@ -89,11 +89,11 @@ def vectorize_all(es_client, model, index="idx_sekolah_qc"):
 
 | Hardware | Estimasi waktu |
 |----------|---------------|
-| CPU only (modern, 8 core) | ~3–4 jam |
-| GPU (T4/V100) | ~20–30 menit |
-| CPU dengan batch=512 | ~2–3 jam (memory permitting) |
+| CPU only (modern, 8 core) | ~3-4 jam |
+| GPU (T4/V100) | ~20-30 menit |
+| CPU dengan batch=512 | ~2-3 jam (memory permitting) |
 
-**Catatan:** ES bulk update bisa jadi bottleneck — gunakan `refresh_interval: -1` selama indexing, lalu set kembali ke `1s` setelah selesai.
+**Catatan:** ES bulk update bisa jadi bottleneck, gunakan `refresh_interval: -1` selama indexing, lalu set kembali ke `1s` setelah selesai.
 
 ```json
 // Sebelum vectorization
@@ -233,12 +233,12 @@ GET /idx_sekolah_qc/_search
 **Wajib:** filter harus di-apply di **kedua** retriever (BM25 dan kNN), bukan di post-filter:
 
 ```json
-// ✅ BENAR — filter di dalam retriever
+// ✅ BENAR: filter di dalam retriever
 "knn": {
   "filter": [{"term": {"provinsi": "jawa barat"}}]
 }
 
-// ❌ SALAH — post_filter tidak apply ke kNN candidates
+// ❌ SALAH: post_filter tidak apply ke kNN candidates
 "post_filter": {"term": {"provinsi": "jawa barat"}}
 ```
 
@@ -246,13 +246,13 @@ Alasan: filter di dalam kNN mengurangi search space sebelum ANN search → lebih
 
 ### 3.4 Score Normalization
 
-Dengan RRF, score normalization otomatis — tidak perlu manual. RRF score formula:
+Dengan RRF, score normalization otomatis, tidak perlu manual. RRF score formula:
 
 ```
 RRF_score(doc) = Σ 1 / (rank_constant + rank_i)
 ```
 
-Tidak perlu normalize BM25 score dan cosine similarity secara manual — ini keunggulan RRF dibanding linear combination.
+Tidak perlu normalize BM25 score dan cosine similarity secara manual, ini keunggulan RRF dibanding linear combination.
 
 ---
 
@@ -293,7 +293,7 @@ PUT /idx_sekolah_qc/_mapping
 }
 ```
 
-**Catatan:** Mengubah `index` dari `false` ke `true` membutuhkan **reindex** — tidak bisa update in-place. Plan reindex:
+**Catatan:** Mengubah `index` dari `false` ke `true` membutuhkan **reindex**, tidak bisa update in-place. Plan reindex:
 
 ```
 1. Buat index baru idx_sekolah_qc_v2 dengan mapping baru
@@ -373,13 +373,13 @@ Tambah fungsi encode query (model sudah di-init di startup):
 
 ```python
 def encode_query(query_text: str) -> List[float]:
-    """Encode query string ke vector. Sinkron — panggil via asyncio.to_thread."""
+    """Encode query string ke vector. Sinkron: panggil via asyncio.to_thread."""
     model = get_embedding_model()
     vector = model.encode(query_text, normalize_embeddings=True)
     return vector.tolist()
 ```
 
-#### `app/main.py` — RAG Fallback Path
+#### `app/main.py`: RAG Fallback Path
 Di bagian RAG flow (paling bawah endpoint `/ask`), ganti `perform_search` dengan `perform_hybrid_search`:
 
 ```python
@@ -421,11 +421,11 @@ is_semantic: bool = False  # True → trigger hybrid search path
 
 ### 5.2 File yang TIDAK Perlu Diubah
 
-- `aggregation_handler.py` — tetap pure BM25
-- `comparison_handler.py` — tetap pure BM25
-- `list_school_handler.py` — tetap pure BM25
-- `profile_handler.py` — tetap pure BM25 exact match
-- `multi_intent_orchestrator.py` — tidak ada perubahan routing
+- `aggregation_handler.py`: tetap pure BM25
+- `comparison_handler.py`: tetap pure BM25
+- `list_school_handler.py`: tetap pure BM25
+- `profile_handler.py`: tetap pure BM25 exact match
+- `multi_intent_orchestrator.py`: tidak ada perubahan routing
 
 ---
 
@@ -593,5 +593,5 @@ Sebelum implementasi Phase 1 bisa dimulai:
 
 ---
 
-*Dokumen ini adalah living document — update sesuai temuan saat implementasi.*  
+*Dokumen ini adalah living document, update sesuai temuan saat implementasi.*  
 *Referensi: [ES kNN search](https://www.elastic.co/guide/en/elasticsearch/reference/current/knn-search.html) | [ES RRF](https://www.elastic.co/guide/en/elasticsearch/reference/current/rrf.html) | [sentence-transformers](https://www.sbert.net/)*

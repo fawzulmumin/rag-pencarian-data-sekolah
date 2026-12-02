@@ -70,7 +70,7 @@ Di production, worker dijalankan sebagai sidecar container (lihat `k8s/deploymen
 ## Testing
 
 ```bash
-# Regression guard — jalankan sebelum dan sesudah setiap perubahan
+# Regression guard: jalankan sebelum dan sesudah setiap perubahan
 pytest tests/test_regression.py -v -m unit
 
 # Full test suite (tidak butuh ES/Redis)
@@ -96,9 +96,9 @@ app/
 ├── router.py                        # LangGraph RAG fallback
 ├── api/
 │   ├── models.py                    # AskRequest, AskResponse
-│   ├── stream.py                    # POST /ask/stream — SSE endpoint
+│   ├── stream.py                    # POST /ask/stream: SSE endpoint
 │   └── routes/
-│       ├── health.py                # GET /health — status ES, Redis, cache, queue, LLM
+│       ├── health.py                # GET /health: status ES, Redis, cache, queue, LLM
 │       └── reports.py
 ├── classification/
 │   ├── intent_classifier.py         # Dispatcher Tier 1 → 2 → 3
@@ -195,4 +195,4 @@ HTTP 503 jika ES atau Redis tidak tersedia.
 - Log dengan tag `[MODULE]` di awal: `logger.info("[LIST] ...")`
 - Gunakan `get_logger(__name__)` dari `app.utils.structured_log`
 - Return shape handler: `{status, provider, data, confidence, metadata}`
-- Jangan gunakan `print()` — selalu `logger`
+- Jangan gunakan `print()`, selalu `logger`

@@ -1,6 +1,6 @@
-# Changelog — QC Feature Fix & Code Cleanup
+# Changelog: QC Feature Fix & Code Cleanup
 **Tanggal:** 2026-04-26
-**Status:** Production-ready — 155 passed, 0 failed, 0 warnings
+**Status:** Production-ready, 155 passed, 0 failed, 0 warnings
 
 ---
 
@@ -12,7 +12,7 @@
 - **Fix:** Tambah import narrate_qc_percentage + branch handler di blok AGGREGATION
 - **File:** app/main.py
 
-### Fix: JENJANG_MAP NameError (latent crash) — ditemukan oleh ruff
+### Fix: JENJANG_MAP NameError (latent crash): ditemukan oleh ruff
 - **Gejala:** Potensi NameError di production saat list handler memproses jenjang
 - **Root cause:** Import JENJANG_MAP di-remove karena dikira unused, padahal _JENJANG_MAP (dengan underscore) yang tidak ada
 - **Fix:** Restore import JENJANG_MAP + rename _JENJANG_MAP → JENJANG_MAP di seluruh handler
@@ -27,7 +27,7 @@
 - **Root cause:** _prompt_school_profile() tidak include kualitas_data dalam prompt LLM
 - **Fix:**
   - Ekstrak kualitas_data, map ke nama readable, inject ke DATA SEKOLAH
-  - Heading "## Kualitas & Kelengkapan Data (WAJIB — ada N masalah)" di-inject kondisional dari Python hanya saat total_masalah > 0
+  - Heading "## Kualitas & Kelengkapan Data (WAJIB, ada N masalah)" di-inject kondisional dari Python hanya saat total_masalah > 0
   - Jumlah paragraf dinamis: n_paragraf = "5" jika ada masalah, "4" jika bersih
   - Daftar masalah konkret langsung di instruksi (bukan referensi abstrak)
 - **File:** app/services/narrator_service.py
@@ -38,27 +38,27 @@
   1. qc_field_list tidak dipropagasi ke parsed di list_school_handler
   2. _active_filters di main.py tidak forward qc_masalah_only/qc_field_list/qc_field
   3. _qc_mode hanya cek qc_masalah_only, tidak cek qc_field_list/qc_field
-- **Fix:** Propagate qc_field_list di list_school_handler; forward di main.py; expand deteksi _qc_mode
+- **Fix:** Propagate qc_field_list di list_school_handler, forward di main.py, expand deteksi _qc_mode
 - **File:** list_school_handler.py, main.py, narrator_service.py
 
 ### Enhancement: Adaptif output QC list saat hasil ≤ 10 sekolah
 - **Before:** Selalu "contoh 2-3 sekolah"
-- **After:** ≤ 10 → "sebutkan SEMUA beserta detail masalah per sekolah"; > 10 → "3-5 contoh + pola umum"
+- **After:** ≤ 10 → "sebutkan SEMUA beserta detail masalah per sekolah", > 10 → "3-5 contoh + pola umum"
 - **File:** app/services/narrator_service.py
 
 ---
 
-## Code Quality (P2) — ditemukan oleh ruff
+## Code Quality (P2): ditemukan oleh ruff
 
 ### Auto-fixed
-- 366 trailing whitespace (W293/W291) — di-fix bulk
+- 366 trailing whitespace (W293/W291), di-fix bulk
 - f-string tanpa placeholder → stripped f prefix (F541)
 - Ambiguous variable name l → ln (E741)
 - Two statements on one line → split (E702)
 
 ### Manual fixed
 - F401 app.config unused import di main.py → removed
-- F841 dead variables di _prompt_school_profile (guru_pns, guru_honor, rasio_str, rasio_konteks, pct_serti — sisa prompt lama) → removed
+- F841 dead variables di _prompt_school_profile (guru_pns, guru_honor, rasio_str, rasio_konteks, pct_serti, sisa prompt lama) → removed
 
 ---
 
@@ -88,9 +88,9 @@
 ## Files Changed
 | File | Perubahan |
 |------|-----------|
-| app/main.py | ELASTICSEARCH_QC_PERCENTAGE handler; qc fields di _active_filters; remove unused import |
-| app/services/narrator_service.py | QC injection di profil; adaptif QC list; expand _qc_mode; cleanup dead variables |
-| app/services/query_handlers/list_school_handler.py | Propagate qc_field_list; fix JENJANG_MAP NameError |
+| app/main.py | ELASTICSEARCH_QC_PERCENTAGE handler, qc fields di _active_filters, remove unused import |
+| app/services/narrator_service.py | QC injection di profil, adaptif QC list, expand _qc_mode, cleanup dead variables |
+| app/services/query_handlers/list_school_handler.py | Propagate qc_field_list, fix JENJANG_MAP NameError |
 | pytest.ini | asyncio_default_fixture_loop_scope = function |
 | tests/conftest.py | Function-scoped event_loop fixture |
 | tests/test_qc_multi_field.py | 8 test baru |

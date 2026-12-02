@@ -1,6 +1,6 @@
 # rag-middleware
 
-Express.js middleware untuk sistem RAG Kemendikdasmen. Berfungsi sebagai proxy layer antara client dan rag-backend — menangani CORS, rate limiting, validasi input, dan distributed tracing.
+Express.js middleware untuk sistem RAG Kemendikdasmen. Berfungsi sebagai proxy layer antara client dan rag-backend, menangani CORS, rate limiting, validasi input, dan distributed tracing.
 
 ## Persyaratan
 
@@ -87,7 +87,7 @@ curl http://localhost:4000/health
 ```
 rag-middleware/
 ├── src/
-│   └── server.js        # Entry point — Express app, routes, middleware
+│   └── server.js        # Entry point: Express app, routes, middleware
 ├── package.json
 └── .env.example
 ```

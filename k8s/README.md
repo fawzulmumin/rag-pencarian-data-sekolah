@@ -1,4 +1,4 @@
-# Kubernetes Configuration — RAG Kemendikdasmen
+# Kubernetes Configuration: RAG Kemendikdasmen
 
 File-file di direktori ini adalah **template konfigurasi** untuk deployment ke Kubernetes.
 ConfigMap aman di-commit. Secret **tidak boleh di-commit** setelah diisi nilai asli (sudah di-gitignore).
@@ -15,18 +15,18 @@ ConfigMap aman di-commit. Secret **tidak boleh di-commit** setelah diisi nilai a
 
 ### 1. Isi nilai yang masih placeholder
 
-**`configmap-backend.yaml`** — edit 1 field:
+**`configmap-backend.yaml`**, edit 1 field:
 ```
 ALLOWED_ORIGINS: "https://app.example.com"
 ```
 
-**`configmap-middleware.yaml`** — edit 2 field:
+**`configmap-middleware.yaml`**, edit 2 field:
 ```
 PYTHON_API_URL: "http://rag-backend-service:3000"   # nama Service k8s backend
 FRONTEND_URL:   "https://app.example.com"
 ```
 
-**`secret-backend.yaml`** — isi semua 7 field dengan nilai asli:
+**`secret-backend.yaml`**, isi semua 7 field dengan nilai asli:
 ```
 ELASTICSEARCH_NODE:     "http://<ip-atau-hostname>:9200"
 ELASTICSEARCH_USERNAME: "elastic"
@@ -39,7 +39,7 @@ REPORT_API_KEY:         "<random-string-minimal-32-karakter>"
 
 > Untuk generate `REPORT_API_KEY` yang kuat:
 > ```bash
-> python -c "import secrets; print(secrets.token_hex(32))"
+> python -c "import secrets, print(secrets.token_hex(32))"
 > ```
 
 ### 2. Pastikan namespace sesuai
@@ -110,7 +110,7 @@ curl http://localhost:4000/api/health
 
 ## Catatan arsitektur rate limit
 
-Sistem menggunakan **dua layer rate limit** dengan dimensi berbeda — keduanya aktif bersamaan:
+Sistem menggunakan **dua layer rate limit** dengan dimensi berbeda, keduanya aktif bersamaan:
 
 | Layer | Lokasi | Dimensi | Limit |
 |-------|--------|---------|-------|
